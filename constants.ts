@@ -2,6 +2,7 @@
 // FIX: Import Chat-related types for mock data.
 import { Prompt, PackageDescription, FAQItem, HowItWorksStep, LegalDocument, BlogPost, RouletteSegment, UserActivityItem, COUPON_EXPIRY_HOURS, ChatUser, ChatChannel, ChatMessage, ChatRole } from './types';
 import { BoltIcon, CodeBracketIcon, SparklesIcon, CheckIcon, QuestionMarkCircleIcon, LockClosedIcon, UserCircleIcon, ShoppingBagIcon, ArrowRightOnRectangleIcon, LifebuoyIcon, ShieldCheckIcon, BookOpenIcon, ChartBarIcon, ArrowPathIcon, CogIcon, TicketIcon, GiftIcon } from './components/Icons'; // Added TicketIcon, GiftIcon
+import { formatTime } from './utils';
 
 export const PROMPTS_DATA: Prompt[] = [
   {
@@ -423,21 +424,6 @@ export const ROULETTE_LOSS_MESSAGES = {
     guestLostSpinAndNeedsRegister: "Você usou seu giro de visitante e não ganhou. Registre-se para jogar novamente e ter acesso a mais benefícios!",
 };
 
-const formatTime = (hours: number, minutes: number): string => {
-    let message = "";
-    if (hours > 0) {
-        message += `${hours} hora${hours > 1 ? 's' : ''}`;
-        if (minutes > 0) message += ` e `;
-    }
-    if (minutes > 0) {
-        message += `${minutes} minuto${minutes > 1 ? 's' : ''}`;
-    }
-    // Handle the "23 horas e 60 minutos" case specifically if needed, otherwise it correctly becomes "24 horas"
-    if (hours === 23 && minutes === 60) {
-        return "24 horas"; // Or "23 horas e 60 minutos" if strictly required
-    }
-    return message || "breve";
-};
 
 export const ROULETTE_GENERAL_SPIN_COOLDOWN_MESSAGE_FORMAT = (hours: number, minutes: number): string => {
     const timeString = formatTime(hours, minutes);

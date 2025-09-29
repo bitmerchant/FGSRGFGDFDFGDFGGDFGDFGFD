@@ -36,6 +36,7 @@ import { PurchaseProvider, usePurchases } from './contexts/PurchaseContext';
 import { ViewState, KAIROS_PACKAGE_ID, PackageDescription, BlogPost as BlogPostType, LegalDocument as LegalDocumentType, AwardedDiscount, UserActivityItem, PackageForPaymentDisplay } from './types';
 import { PROMPTS_DATA, KAIROS_PACKAGE_DESCRIPTION, BLOG_POSTS_DATA, LEGAL_DOCUMENTS_DATA, POST_REGISTRATION_GUEST_WIN_NOTIFICATION_TITLE, POST_REGISTRATION_GUEST_WIN_NOTIFICATION_MESSAGE } from './constants';
 import { SparklesIcon, TicketIcon, GiftIcon } from './components/Icons';
+import { formatCurrency } from './utils';
 
 const smoothScrollTo = (id: string, navbarHeightOffset = true) => {
   const element = document.getElementById(id);
@@ -76,8 +77,24 @@ const AppContent: React.FC = () => {
 
 
   const { recordPurchase } = usePurchases();
-  const { user, addNotification, isAuthenticated, getActiveDiscount, claimRoulettePrizeForGuest, discountToApplyOnNextPurchase, setDiscountForNextPurchase } = useAuth();
-  const authHook = useAuth(); 
+  const {
+    user,
+    addNotification,
+    isAuthenticated,
+    getActiveDiscount,
+    claimRoulettePrizeForGuest,
+    discountToApplyOnNextPurchase,
+    setDiscountForNextPurchase,
+    showAuthModal,
+    isUserProfileModalOpen,
+    hideUserProfileModal,
+    isPasswordRecoveryModalOpen,
+    hidePasswordRecoveryModal,
+    passwordRecoveryStep,
+    setPasswordRecoveryStep,
+    nicknameForRecovery,
+    setNicknameForRecovery
+  } = useAuth();
 
   const handleNavigate = useCallback((view: ViewState, params?: any, sectionIdToScroll?: string) => {
     if (currentView === 'payment' && view !== 'payment' && discountToApplyOnNextPurchase) {
@@ -112,7 +129,7 @@ const AppContent: React.FC = () => {
 
   const handlePurchasePackage = useCallback((packageDetailsConstant: PackageDescription) => {
     if (!isAuthenticated && !user) {
-        authHook.showAuthModal(guestWonPrizeForRegistration ? 'register' : 'login'); 
+        showAuthModal(guestWonPrizeForRegistration ? 'register' : 'login');
         return;
     }
 
@@ -124,14 +141,14 @@ const AppContent: React.FC = () => {
     if (specificDiscountToUse && packageDetailsConstant.originalPrice) {
         const discountAmount = packageDetailsConstant.originalPrice * (specificDiscountToUse.percentage / 100);
         const discountedPrice = packageDetailsConstant.originalPrice - discountAmount;
-        finalPriceDisplay = `R$ ${discountedPrice.toFixed(2).replace('.', ',')}`;
+        finalPriceDisplay = formatCurrency(discountedPrice);
         appliedDiscountInfo = specificDiscountToUse;
     } else if (user) { 
         const activeFallbackDiscount = getActiveDiscount(user.id);
         if (activeFallbackDiscount && packageDetailsConstant.originalPrice) {
             const discountAmount = packageDetailsConstant.originalPrice * (activeFallbackDiscount.percentage / 100);
             const discountedPrice = packageDetailsConstant.originalPrice - discountAmount;
-            finalPriceDisplay = `R$ ${discountedPrice.toFixed(2).replace('.', ',')}`;
+            finalPriceDisplay = formatCurrency(discountedPrice);
             appliedDiscountInfo = activeFallbackDiscount;
         }
     }
@@ -152,7 +169,7 @@ const AppContent: React.FC = () => {
 
     setPackageToPurchaseDetails(packageForPayment);
     handleNavigate('payment');
-  }, [user, isAuthenticated, discountToApplyOnNextPurchase, getActiveDiscount, handleNavigate, guestWonPrizeForRegistration, authHook]);
+  }, [user, isAuthenticated, discountToApplyOnNextPurchase, getActiveDiscount, handleNavigate, guestWonPrizeForRegistration, showAuthModal]);
 
   // This effect is now primarily for ensuring the user context is updated after registration
   // The actual "claiming" (adding to user.awardedDiscounts) happens within AuthContext.register
@@ -283,18 +300,18 @@ const AppContent: React.FC = () => {
       <Footer onNavigate={handleNavigate} />
       <AuthModal /> 
       <UserProfileModal 
-        isOpen={authHook.isUserProfileModalOpen} 
-        onClose={authHook.hideUserProfileModal}
+        isOpen={isUserProfileModalOpen}
+        onClose={hideUserProfileModal}
         onNavigate={handleNavigate}
         onInitiatePurchase={initiateKairosPackagePurchase}
       />
       <PasswordRecoveryModal 
-        isOpen={authHook.isPasswordRecoveryModalOpen}
-        onClose={authHook.hidePasswordRecoveryModal}
-        currentStep={authHook.passwordRecoveryStep}
-        setCurrentStep={authHook.setPasswordRecoveryStep}
-        nicknameToRecover={authHook.nicknameForRecovery}
-        setNicknameToRecover={authHook.setNicknameForRecovery}
+        isOpen={isPasswordRecoveryModalOpen}
+        onClose={hidePasswordRecoveryModal}
+        currentStep={passwordRecoveryStep}
+        setCurrentStep={setPasswordRecoveryStep}
+        nicknameToRecover={nicknameForRecovery}
+        setNicknameToRecover={setNicknameForRecovery}
       />
       <PurchaseSuccessOverlay isOpen={showPurchaseSuccess} onClose={closePurchaseSuccessAndNavigate} />
       <LivePurchaseNotification />
